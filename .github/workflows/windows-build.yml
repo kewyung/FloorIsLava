@@ -1,0 +1,33 @@
+name: Windows-Auto-Build
+
+on: [push] # 코드를 올릴 때마다 빌드 시작
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SFML via vcpkg
+        run: vcpkg install sfml:x64-windows
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+
+      - name: Build Project
+        run: cmake --build build --config Release
+
+      - name: Pack Everything
+        run: |
+          mkdir Game_Release
+          copy build\Release\*.exe Game_Release\
+          copy build\Release\*.dll Game_Release\
+          copy *.png Game_Release\
+          copy *.ttf Game_Release\
+        shell: cmd
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: IndianaJones-Windows-v1
+          path: Game_Release/
