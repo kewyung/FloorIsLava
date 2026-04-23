@@ -1,8 +1,10 @@
+#ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
-#include <SFML/Graphics.hpp>
-#include <unistd.h>
-#include <libgen.h>
 #include <mach-o/dyld.h>
+#include <libgen.h>
+#include <unistd.h>
+#endif
+#include <SFML/Graphics.hpp>
 #include <iostream>
 #include <string>
 #include <cmath>
@@ -339,12 +341,14 @@ public:
 };
 
 int main() {
+#ifdef __APPLE__
     char path[1024];
     uint32_t size = sizeof(path);
     if (_NSGetExecutablePath(path, &size) == 0) {
         char* dir = dirname(path);
         chdir(dir);
     }
+#endif
 
     Game game;
 
